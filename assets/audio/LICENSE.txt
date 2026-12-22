@@ -1,0 +1,7 @@
+DARKGRIND Audio Assets — Public Domain / CC0 Sources
+====================================================
+
+- rain_loop.mp3
+  Source: Wikimedia Commons "File:Light Rain Distant Thunder July 5th 2016.wav"
+  License: CC0 1.0 Universal (Public Domain Dedication)
+  Processed: Steady 12.2s outdoor rain slice, 95 Hz HPF, equal-power cos/sin seamless loop.

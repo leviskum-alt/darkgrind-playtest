@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DARKGRIND</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=2">
+  <link rel="preload" as="font" type="font/ttf" href="./assets/fonts/DarkgrindCarved-Regular.ttf?v=14" crossorigin>
+  <link rel="preload" as="font" type="font/ttf" href="./assets/fonts/DarkgrindCarved-Bold.ttf?v=14" crossorigin>
+  <link rel="preload" as="font" type="font/ttf" href="./assets/fonts/DarkgrindUI-Regular.ttf?v=14" crossorigin>
+  <link rel="preload" as="image" href="./assets/img/hud/rebirth_seal.png">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <div id="load-screen" role="status" aria-label="Загрузка DARKGRIND" style="position:fixed;inset:0;z-index:999;background:#09070c;display:grid;place-items:center">
+    <div class="ld-inner">
+      <div class="ld-sigil" aria-hidden="true">
+        <span class="ld-seal-frame">
+          <img class="ld-seal-img" src="./assets/img/hud/rebirth_seal.png" alt="" draggable="false">
+          <svg class="ld-seal-svg" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="26" r="17.5" fill="none" stroke="rgba(255,156,126,0.45)" stroke-width="0.6" stroke-dasharray="1.8 3.6" class="ld-seal-spin"/>
+            <path d="M 27.73 13.72 A 12.4 12.4 0 0 1 27.73 38.28" fill="none" stroke="#ff6a52" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M 24.27 38.28 A 12.4 12.4 0 0 1 24.27 13.72" fill="none" stroke="#ff9470" stroke-width="1.7" stroke-linecap="round"/>
+            <g fill="none" stroke="#f6d2b8" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 3px rgba(255, 102, 74, 0.95))">
+              <path d="M26 17.8 L26 34.2" stroke-width="1.25"/>
+              <path d="M22.2 21.8 L26 18.2 L29.8 21.8 L26 25.4 Z" stroke-width="1.05"/>
+              <path d="M21.4 26.8 L26 23.8 L30.6 26.8" stroke-width="1.0"/>
+              <path d="M22.8 30.8 L26 34.2 L29.2 30.8" stroke-width="1.05"/>
+              <circle cx="26" cy="21.8" r="1.05" fill="#ffe6c8" stroke="none"/>
+            </g>
+          </svg>
+        </span>
+      </div>
+      <div class="ld-brand">DARKGRIND</div>
+      <div class="ld-sub">Умри · Восстань · Иди глубже</div>
+      <div class="ld-bar-wrap">
+        <div class="ld-bar">
+          <div class="ld-track">
+            <div id="ld-fill"><i class="ld-veins a"></i><i class="ld-veins b"></i></div>
+          </div>
+          <span id="ld-flare" aria-hidden="true"></span>
+          <span id="ld-pct">0%</span>
+        </div>
+      </div>
+      <div class="ld-meta">
+        <span id="ld-status">Пробуждаем пепел…</span>
+      </div>
+    </div>
+  </div>
+  <div id="ash"></div>
+  <div id="vignette"></div>
+
+  <div id="app">
+    <header id="topbar">
+      <div id="topbar-cracks" aria-hidden="true"></div>
+      <div class="brand">DARKGRIND</div>
+      <div class="res" id="res-souls"><span class="ric" id="ic-souls"></span><span id="v-souls">0</span></div>
+      <div class="res" id="res-gold" title="Золото, снятое с павших"><span class="ric" id="ic-gold"></span><span id="v-gold">0</span></div>
+      <div class="res" title="Урон отряда в секунду"><span class="lbl">DPS</span><span id="v-dps">0</span></div>
+      <div class="res" title="Нажми, чтобы ударить"><span class="lbl">Клик</span><span id="v-click">0</span></div>
+      <button id="rb-seal" type="button" aria-label="Перерождение"></button>
+      <button id="btn-memorial" class="btn-fade btn-memorial" type="button">МЕМОРИАЛ</button>
+      <button id="btn-fade" class="btn-fade">УГАСНУТЬ <span id="ic-fade">◈</span><span id="v-fade">0</span></button>
+      <button id="btn-settings" type="button" aria-label="Настройки и статистика"><img src="./assets/img/hud/settings.png?v=3" alt="" draggable="false" aria-hidden="true"></button>
+    </header>
+
+    <main id="layout">
+      <button type="button" id="btn-hide-left" class="panel-edge-btn left" aria-label="Скрыть панель героя"><svg viewBox="0 0 12 16" width="10" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3L3 8l5 5"/></svg></button>
+      <button type="button" id="btn-hide-right" class="panel-edge-btn right" aria-label="Скрыть правую панель"><svg viewBox="0 0 12 16" width="10" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3l5 5-5 5"/></svg></button>
+      <aside id="hero-panel">
+        <div class="panel-title">ПОЛЫЙ</div>
+        <div id="hero-body"></div>
+      </aside>
+
+      <section id="battle">
+        <div id="biome-line">
+          <div class="zctl-side l">
+            <button id="btn-zprev" class="zctl" aria-label="Предыдущая зона"><img class="zctl-ic" src="./assets/img/hud/zone_prev.png" alt="" draggable="false" aria-hidden="true"></button>
+            <button id="btn-farm" class="zctl" title="Замок фарма: зона не растёт" aria-label="Замок фарма"></button>
+          </div>
+          <div class="biome-title">
+            <span class="zone-badge">зона <span id="v-zone2">1</span></span>
+            <div class="biome-name-row">
+              <i class="orn l" aria-hidden="true"></i>
+              <span id="v-biome">Мёртвый лес</span>
+              <i class="orn r" aria-hidden="true"></i>
+            </div>
+          </div>
+          <div class="zctl-side r">
+            <button id="btn-znext" class="zctl" aria-label="Следующая зона"><img class="zctl-ic" src="./assets/img/hud/zone_next.png" alt="" draggable="false" aria-hidden="true"></button>
+          </div>
+        </div>
+        <div id="zone-stats-wrap">
+          <div id="zone-stats-line"></div>
+          <div id="zone-stats-detail" class="hidden"></div>
+        </div>
+        <div id="crossroad" class="hidden"></div>
+        <div id="compchoice" class="hidden"></div>
+        <div id="kill-dots"></div>
+        <div id="boss-line">
+          <div id="boss-timer" class="hidden"><div id="boss-timer-fill"></div><span id="boss-timer-txt"></span></div>
+          <button id="btn-revenge" class="btn hidden"></button>
+        </div>
+        <div id="enemy-wrap">
+          <div id="states"></div>
+          <div id="enemy-name">
+            <span class="en-crest" aria-hidden="true"></span>
+            <span class="en-row">
+              <span class="en-wing l" aria-hidden="true"></span>
+              <span id="enemy-name-txt">Падальщик</span>
+              <span class="en-wing r" aria-hidden="true"></span>
+            </span>
+            <span class="en-rule" aria-hidden="true"></span>
+          </div>
+          <div id="enemy">
+            <span id="enemy-icon"></span>
+          </div>
+          <div class="hpbar big"><i class="ehp-bevel" aria-hidden="true"></i><div class="ehp-clip"><div id="enemy-shield-fill" class="hidden"></div><div id="enemy-hp-ghost"></div><div id="enemy-hp-fill"></div></div><i class="ehp-cap l" aria-hidden="true"></i><i class="ehp-cap r" aria-hidden="true"></i><span id="enemy-hp-txt"></span></div>
+          <div id="boss-mechs"></div>
+        </div>
+        <div id="abilities"></div>
+        <div id="xp-dock">
+          <div class="xpd-badge" tabindex="0">
+            <span class="xpd-diamond" aria-hidden="true"></span>
+            <b id="v-hero-lvl">1</b>
+            <span class="xpd-tip" id="hero-xp-tip" role="tooltip"></span>
+          </div>
+          <div class="xpd-main">
+            <span class="xpd-pct" id="hero-xp-pct">0%</span>
+            <div class="xpbar" id="hero-xp-bar">
+              <i class="xpd-bevel" aria-hidden="true"></i>
+              <div class="xpd-clip">
+                <div id="hero-xp-surge"></div>
+                <div id="hero-xp-fill"></div>
+                <div class="xpd-ticks" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside id="right-panel">
+        <nav id="tabs"></nav>
+        <div id="tab-body"></div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="fx"></div>
+  <div id="overlay" class="hidden"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
