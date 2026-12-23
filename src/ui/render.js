@@ -52,12 +52,13 @@ function toggleManualPause() {
   syncManualPauseUI();
 }
 
-// Единая проверка паузы боя (ручная пауза или открытые окна героя: Таланты, Покровители, Снаряжение, Характеристики):
+// Единая проверка паузы боя (ручная пауза, любое открытое модальное окно в #overlay,
+// а также окна Снаряжения и Характеристик):
 // блокирует и тики симуляции, и ручные клики/умения/переходы по зонам — защита от эксплойта паузы.
 export function isCombatUiPaused() {
   if (manualPaused) return true;
   const ov = document.getElementById('overlay');
-  if (ov && !ov.classList.contains('hidden') && (ov.dataset.kind === 'talents' || ov.dataset.kind === 'patrons')) return true;
+  if (ov && !ov.classList.contains('hidden')) return true;
   const gw = document.getElementById('gear-win');
   if (gw && !gw.classList.contains('hidden')) return true;
   const sw = document.getElementById('stats-win');
@@ -4956,6 +4957,7 @@ function buyCompanion(s, id, n, stopAtChoice = false) {
 let outsideCloser = null;
 function showModal(inner) {
   const ov = $('overlay');
+  ov.dataset.kind = '';
   ov.classList.remove('hidden');
   ov.innerHTML = `<div class="modal">${inner}</div>`;
   ov.querySelectorAll('[data-modal-close]').forEach(b => b.addEventListener('click', hideModal));
