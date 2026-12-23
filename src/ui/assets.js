@@ -84,7 +84,9 @@ export const assets = {
     return { icon: sprite('hero', key) || '', cls: base.cls };
   },
   ability: (id) => {
-    return { icon: sprite('ability', id) || '', cls: '' };
+    const sp = sprite('ability', id);
+    if (sp) return { icon: sp, cls: '' };
+    return { icon: `<img class="sprite sprite-ability" src="assets/img/ability/${id}.png?v=2" alt="" draggable="false">`, cls: '' };
   },
   buff: (key) => {
     const map = { bloodoathT: 'bloodoath', shadowstepT: 'shadowstep', rageT: 'rage', greedT: 'greed', breathT: 'breath', riseT: 'rise' };
@@ -118,12 +120,12 @@ export const assets = {
     if (html) return tint ? html.replace('<span class="mob-sprite', `<span style="${tint}" class="mob-sprite`) : html;
     return '';   // арт ещё не загружен: пусто, а не старая заглушка (main.js ждёт спрайты до старта)
   },
-  gear: (slotId) => sprite('gear', slotId) || '',
+  gear: (slotId) => sprite('gear', slotId) || `<img class="sprite sprite-gear" src="assets/img/gear/${slotId}.png" alt="" draggable="false">`,
   coin: () => sprite('hud', 'gold') || '',
   soulGem: () => sprite('hud', 'soul_gem') || '',
-  talent: (id) => sprite('talent', id) || '',
-  deed: (id) => sprite('book', id) || '',
-  trial: (id) => sprite('book', id) || '',
+  talent: (id) => sprite('talent', id) || `<img class="sprite sprite-talent" src="assets/img/talent/${id}.png" alt="" draggable="false">`,
+  deed: (id) => sprite('book', id) || `<img class="sprite sprite-book" src="assets/img/book/${id}.png" alt="" draggable="false">`,
+  trial: (id) => sprite('book', id) || `<img class="sprite sprite-book" src="assets/img/book/${id}.png" alt="" draggable="false">`,
   hud: (id) => {
     const fallback = { gold: ico('coin'), souls: ico('diamond'), xp: ico('spark'), passive_skel: ico('skull') }[id] || ico('diamond');
     const mech = String(id).startsWith('boss_') && BOSS_MECHS[id.slice(5)];
@@ -133,10 +135,10 @@ export const assets = {
   // C1: портрет существа; level задаёт ступень эволюции (25/50/75/100)
   companion: (id, level = 0) => {
     const tier = tierFor(level, MILESTONE_LEVELS);
-    return { icon: sprite('companion', `${id}_${tier}`) || '', tier };
+    return { icon: sprite('companion', `${id}_${tier}`) || `<img class="sprite sprite-companion" src="assets/img/companion/${id}_${tier}.png" alt="" draggable="false">`, tier };
   },
   camp: (id) => {
-    return { icon: sprite('camp', id) || '' };
+    return { icon: sprite('camp', id) || `<img class="sprite sprite-camp" src="assets/img/camp/${id}.png" alt="" draggable="false">` };
   },
   memorial: (id) => {
     const sp = sprite('memorial', id);
@@ -144,7 +146,7 @@ export const assets = {
     return { icon: `<img class="sprite sprite-memorial" src="assets/img/memorial/${id}.png?v=2" alt="" draggable="false">` };
   },
   patron: (id) => {
-    return { icon: sprite('book', `patron_${id}`) || '' };
+    return { icon: sprite('book', `patron_${id}`) || `<img class="sprite sprite-book" src="assets/img/book/patron_${id}.png" alt="" draggable="false">` };
   },
   brand: (id) => {
     const pngBrands = { knight_b: 1, heretic_b: 1, assassin_b: 1, necromancer_b: 1, fanatic_b: 1 };

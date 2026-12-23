@@ -30,9 +30,32 @@ import { STORY_EVENTS, applyChoice, describeEffects, MORAL_NAMES, dominantAxis, 
 let renderImmuneAt = 0;
 let lastBiomeMonsterRef = null;
 
-// Единая проверка паузы боя при открытых окнах героя (Таланты, Покровители, Снаряжение, Характеристики):
+let manualPaused = false;
+function syncManualPauseUI() {
+  const btn = $('btn-pause');
+  const banner = $('pause-banner');
+  const k = formatKeyCode((getBinds && getBinds().pause) || '');
+  const tip = manualPaused
+    ? `Продолжить бой${k && k !== '—' ? ` (${k})` : ''}`
+    : `Пауза боя${k && k !== '—' ? ` (${k})` : ''}`;
+  if (btn) {
+    btn.classList.toggle('active', manualPaused);
+    btn.setAttribute('aria-pressed', String(manualPaused));
+    btn.setAttribute('aria-label', manualPaused ? 'Продолжить бой' : 'Пауза боя');
+    btn.title = tip;
+  }
+  if (banner) banner.classList.toggle('hidden', !manualPaused);
+  if (document.body) document.body.classList.toggle('combat-paused', manualPaused);
+}
+function toggleManualPause() {
+  manualPaused = !manualPaused;
+  syncManualPauseUI();
+}
+
+// Единая проверка паузы боя (ручная пауза или открытые окна героя: Таланты, Покровители, Снаряжение, Характеристики):
 // блокирует и тики симуляции, и ручные клики/умения/переходы по зонам — защита от эксплойта паузы.
 export function isCombatUiPaused() {
+  if (manualPaused) return true;
   const ov = document.getElementById('overlay');
   if (ov && !ov.classList.contains('hidden') && (ov.dataset.kind === 'talents' || ov.dataset.kind === 'patrons')) return true;
   const gw = document.getElementById('gear-win');
@@ -181,8 +204,41 @@ export function initUI(s) {
     rbSeal.addEventListener('mouseenter', () => showTip(rbSeal, () => rebirthSealTip(s), 'bottom'));
     rbSeal.addEventListener('mouseleave', hideTip);
   }
+  const btnPause = $('btn-pause');
+  if (btnPause) {
+    btnPause.addEventListener('click', () => toggleManualPause());
+    syncManualPauseUI();
+  }
   const btnSettings = $('btn-settings');
   if (btnSettings) btnSettings.addEventListener('click', () => showSettingsModal(s));
+
+  // закрытие плавающих окон «Снаряжение» и «Характеристики» кликом в пустое место вне окна
+  {
+    let downOutside = false;
+    const isWinOrAllowed = (t) => !t || !t.closest || !!t.closest('#gear-win, #stats-win, #btn-gear, #btn-stats, #btn-pause, #tip, #overlay, #drop-win, #death-screen');
+    document.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) { downOutside = false; return; }
+      const gw = $('gear-win'), sw = $('stats-win');
+      const anyOpen = (gw && !gw.classList.contains('hidden')) || (sw && !sw.classList.contains('hidden'));
+      downOutside = anyOpen && !isWinOrAllowed(e.target);
+    }, true);
+    document.addEventListener('click', (e) => {
+      if (!downOutside) return;
+      downOutside = false;
+      const gw = $('gear-win'), sw = $('stats-win');
+      const gwOpen = gw && !gw.classList.contains('hidden');
+      const swOpen = sw && !sw.classList.contains('hidden');
+      if (!gwOpen && !swOpen) return;
+      if (isWinOrAllowed(e.target)) return;
+      if (gwOpen) toggleGearWindow(s, false);
+      if (swOpen) toggleStatsWindow(s, false);
+      // клик в пустое место над врагом не должен наносить удар
+      if (e.target && e.target.closest && e.target.closest('#enemy')) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+  }
 
   // навигация по зонам: назад всегда, вперёд до runMaxZone; замок фарма; реванш
   $('btn-zprev').addEventListener('click', () => { if (!isCombatUiPaused()) goToZone(s, s.zone - 1); });
@@ -666,6 +722,7 @@ function initHotkeys(s) {
       if (pick.length) { if (pick[digit - 1]) { pick[digit - 1].click(); e.preventDefault(); } return; }
     }
     if (!code) return;
+    if (binds.pause && code === binds.pause) { if (!e.repeat) toggleManualPause(); e.preventDefault(); return; }
     if (binds.gear && code === binds.gear) { toggleGearWindow(s); e.preventDefault(); return; }
     if (binds.talents && code === binds.talents) { showTalentsOverlay(s); e.preventDefault(); return; }
     if (binds.memorial && code === binds.memorial) { showMemorialModal(s); e.preventDefault(); return; }
@@ -3506,6 +3563,7 @@ function showSettingsModal(s, activeTab = 'settings') {
           ${bindRow('ab4', 'Умение 4')}
           ${bindRow('ab5', 'Умение 5')}
           ${bindRow('attack', 'Удар по врагу')}
+          ${bindRow('pause', 'Пауза боя')}
         </div>
       </div>
       <div class="st-group">
@@ -5358,7 +5416,7 @@ function showTalentsOverlay(s) {
     </div>
   </div>`;
 
-  outsideCloser = e => { if (e.target === ov) hideModal(); };
+  outsideCloser = e => { if (!e.target.closest || !e.target.closest('.tt-modal')) hideModal(); };
   ov.addEventListener('click', outsideCloser);
   ov.querySelectorAll('[data-modal-close]').forEach(b => b.addEventListener('click', () => hideModal()));
 

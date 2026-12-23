@@ -41,14 +41,16 @@ function setLoadProgress(pct, text) {
 }
 
 let spritesStageDone = false;
+let preloadTimedOut = false;
 // грузим весь PNG-пак ДО первой отрисовки, чтобы в игре никогда не появлялись заглушки
+const preloadPromise = preloadSprites((done, total) => {
+  if (!spritesStageDone && total > 0) {
+    setLoadProgress(5 + (done / total) * 85, `Пробуждаем образы Бездны (${done}/${total})…`);
+  }
+}).catch(() => {});
 await Promise.race([
-  preloadSprites((done, total) => {
-    if (!spritesStageDone && total > 0) {
-      setLoadProgress(5 + (done / total) * 85, `Пробуждаем образы Бездны (${done}/${total})…`);
-    }
-  }).catch(() => {}),
-  new Promise(r => setTimeout(r, 20000)),
+  preloadPromise,
+  new Promise(r => setTimeout(() => { preloadTimedOut = true; r(); }, 20000)),
 ]);
 spritesStageDone = true;
 
@@ -71,6 +73,9 @@ initEnemyHpBar(s);
 initHeroFx(s);
 initFps();
 renderDynamic(s, heroMaxHp(s));
+if (preloadTimedOut) {
+  preloadPromise.then(() => { refreshArt(s); });
+}
 
 const _loadPreview = new URLSearchParams(location.search).get('load');
 if (_loadPreview !== null && loadEl) {

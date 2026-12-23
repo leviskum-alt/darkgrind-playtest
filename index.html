@@ -61,6 +61,7 @@
       <button id="rb-seal" type="button" aria-label="Перерождение"></button>
       <button id="btn-memorial" class="btn-fade btn-memorial" type="button">МЕМОРИАЛ</button>
       <button id="btn-fade" class="btn-fade">УГАСНУТЬ <span id="ic-fade">◈</span><span id="v-fade">0</span></button>
+      <button id="btn-pause" type="button" aria-label="Пауза боя" aria-pressed="false" title="Пауза боя (P)"><svg class="pb-ic pb-pause" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/></svg><svg class="pb-ic pb-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
       <button id="btn-settings" type="button" aria-label="Настройки и статистика"><img src="./assets/img/hud/settings.png?v=3" alt="" draggable="false" aria-hidden="true"></button>
     </header>
 
@@ -97,6 +98,7 @@
         <div id="crossroad" class="hidden"></div>
         <div id="compchoice" class="hidden"></div>
         <div id="kill-dots"></div>
+        <div id="pause-banner" class="hidden" aria-live="polite"><span class="pb-dot" aria-hidden="true"></span><span class="pb-txt">ПАУЗА</span><span class="pb-sub">бой остановлен</span></div>
         <div id="boss-line">
           <div id="boss-timer" class="hidden"><div id="boss-timer-fill"></div><span id="boss-timer-txt"></span></div>
           <button id="btn-revenge" class="btn hidden"></button>

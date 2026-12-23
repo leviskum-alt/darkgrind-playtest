@@ -6,6 +6,7 @@ export const DEFAULT_BINDS = {
   ab4: 'Digit4',
   ab5: 'Digit5',
   attack: 'Space',
+  pause: 'KeyP',
   gear: 'KeyI',
   talents: 'KeyT',
   memorial: 'KeyB',
